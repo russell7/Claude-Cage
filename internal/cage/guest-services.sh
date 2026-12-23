@@ -10,7 +10,9 @@ if ! command -v ip >/dev/null || ! test -x /usr/sbin/iptables || ! command -v Xt
   # cloud guest images ship with an empty /var/lib/apt/lists. Clear empty
   # package indexes under APT's lists lock and refresh them before installing.
   cage_apt_get update
-  cage_apt_get install -y --no-install-recommends tigervnc-standalone-server tigervnc-tools openbox x11-utils x11-xserver-utils xdotool libgtk-3-0 ibus ibus-gtk3 gir1.2-ibus-1.0 gir1.2-gtk-3.0 python3-gi python3-xlib xsettingsd iproute2 iptables gnome-keyring libglib2.0-bin
+  gtk_package=libgtk-3-0
+  if grep -qx ID=ubuntu /etc/os-release; then gtk_package=libgtk-3-0t64; fi
+  cage_apt_get install -y --no-install-recommends tigervnc-standalone-server tigervnc-tools openbox x11-utils x11-xserver-utils xdotool "$gtk_package" ibus ibus-gtk3 gir1.2-ibus-1.0 gir1.2-gtk-3.0 python3-gi python3-xlib xsettingsd iproute2 iptables gnome-keyring libglib2.0-bin
 fi
 sudo install -d -m 0755 /usr/local/share
 cage_novnc_root=/usr/share/novnc

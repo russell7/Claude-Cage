@@ -860,3 +860,34 @@ func TestLimaEditFlushesTheInstanceDirectory(t *testing.T) {
 		t.Fatalf("synced %q, instance %q", synced, p.Dir)
 	}
 }
+
+func TestUbuntuGuestUsesPinnedServerImages(t *testing.T) {
+	l := newTestLima(t)
+	config := filepath.Join(t.TempDir(), "config.json")
+	data, err := json.Marshal(cage.DefaultConfig())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(config, data, 0600); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv(cage.ConfigEnv, config)
+	none := []Mount{}
+	if err := l.Create(t.Context(), "base", "template:ubuntu-24.04", Settings{Mounts: &none}, io.Discard); err != nil {
+		t.Fatal(err)
+	}
+	inst, err := l.inspect(t.Context(), "base")
+	if err != nil {
+		t.Fatal(err)
+	}
+	found := map[limatype.Arch]bool{}
+	for _, image := range inst.Config.Images {
+		if image.Digest.Validate() != nil || image.Variant != "server" || !strings.HasPrefix(image.Location, "https://cloud-images.ubuntu.com/releases/noble/release-") {
+			t.Fatalf("unexpected Ubuntu image: %+v", image)
+		}
+		found[image.Arch] = true
+	}
+	if !found["x86_64"] || !found["aarch64"] {
+		t.Fatalf("missing supported architecture: %v", found)
+	}
+}

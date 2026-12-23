@@ -1,21 +1,21 @@
 ---
-title: Debian 环境
-description: Cage 在 macOS、Windows 和 Linux 上都使用同一个 Debian 13 环境，了解它的要求、内容、空间占用和数据保留方式。
+title: Ubuntu 环境
+description: Cage 在 macOS、Windows 和 Linux 上都使用同一个 Ubuntu 24.04 LTS 环境，了解它的要求、内容、空间占用和数据保留方式。
 group: 开始使用
 order: 1.5
-keywords: 环境 系统 Debian 13 Linux 虚拟机 镜像 磁盘 空间 主机名 旧环境 迁移 macOS Windows Ubuntu
+keywords: 环境 系统 Ubuntu 24.04 LTS Linux 虚拟机 镜像 磁盘 空间 主机名 旧环境 迁移 macOS Windows Ubuntu
 ---
 ## 一个环境，三个平台
 
-Cage 在电脑上运行一台轻量化的 Debian 13 虚拟机，官方 Claude Code 和 Claude Desktop 都在这个环境里运行。macOS、Windows 和 Linux 上的 Cage 统一使用同一个环境，不再维护复杂的多系统客机；需要本机桌面、文档或软件能力时，直接通过[插件与插件市场](plugins.md)按 MCP 受控调用即可。终端、浏览器、编辑器和 Claude Desktop 的操作方式三端一致，无需选择系统。
+Cage 在电脑上运行一台轻量化的 Ubuntu 24.04 LTS 虚拟机，官方 Claude Code 和 Claude Desktop 都在这个环境里运行。macOS、Windows 和 Linux 上的 Cage 统一使用同一个环境，不再维护复杂的多系统客机；需要本机桌面、文档或软件能力时，直接通过[插件与插件市场](plugins.md)按 MCP 受控调用即可。终端、浏览器、编辑器和 Claude Desktop 的操作方式三端一致，无需选择系统。
 
 | 你的电脑 | 环境架构 | 需要的虚拟化能力 |
 | --- | --- | --- |
-| Apple Silicon Mac，macOS 14+ | Debian 13 ARM64 | 系统自带，无需额外设置 |
-| Intel Mac，macOS 14+ | Debian 13 x86_64 | 系统硬件虚拟化可用（终端运行 `sysctl kern.hv_support` 显示 1）；使用随附的 QEMU 与 Hypervisor.framework |
-| Windows 10 22H2 / 11 x64 | Debian 13 x86_64 | BIOS/UEFI 虚拟化与“Windows 虚拟机监控程序平台” |
-| Debian 12、Ubuntu 22.04 / 24.04 x86_64 | Debian 13 x86_64 | KVM，以及当前用户对 `/dev/kvm` 的读写权限 |
-| Ubuntu 24.04 ARM64（源码构建） | Debian 13 ARM64 | KVM、可读写的 `/dev/kvm` 及 AAVMF 固件 |
+| Apple Silicon Mac，macOS 14+ | Ubuntu 24.04 LTS ARM64 | 系统自带，无需额外设置 |
+| Intel Mac，macOS 14+ | Ubuntu 24.04 LTS x86_64 | 系统硬件虚拟化可用（终端运行 `sysctl kern.hv_support` 显示 1）；使用随附的 QEMU 与 Hypervisor.framework |
+| Windows 10 22H2 / 11 x64 | Ubuntu 24.04 LTS x86_64 | BIOS/UEFI 虚拟化与“Windows 虚拟机监控程序平台” |
+| Debian 12、Ubuntu 22.04 / 24.04 x86_64 | Ubuntu 24.04 LTS x86_64 | KVM，以及当前用户对 `/dev/kvm` 的读写权限 |
+| Ubuntu 24.04 ARM64（源码构建） | Ubuntu 24.04 LTS ARM64 | KVM、可读写的 `/dev/kvm` 及 AAVMF 固件 |
 
 Windows ARM64 暂不支持。Windows 家庭版同样可用：在“启用或关闭 Windows 功能”中勾选“Windows 虚拟机监控程序平台”并重启即可；“虚拟机平台”“适用于 Linux 的 Windows 子系统”和 Hyper-V 都不是 Cage 的要求。各平台的安装步骤见[安装与首次启动](installation.md)。
 
@@ -33,7 +33,7 @@ Windows ARM64 暂不支持。Windows 家庭版同样可用：在“启用或关�
 
 1. 按[安装与首次启动](installation.md)安装 Cage，创建或解锁 Cage 账户。
 2. 在初始化界面的“系统与存储”中确认存储位置，再配置自己的代理。
-3. 点击“开始安装”。Cage 下载并校验 Debian 13 基础镜像，创建虚拟磁盘，再安装浏览器、编辑器和开发工具。
+3. 点击“开始安装”。Cage 下载并校验 Ubuntu 24.04 LTS 基础镜像，创建虚拟磁盘，再安装浏览器、编辑器和开发工具。
 4. 网络与隔离检查通过后点击“进入工作台”，打开项目、新建终端，在 Cage 内完成 Claude 授权。
 
 安装卡片显示当前阶段。下载镜像时可看到已下载大小、总量、百分比和采样速度，校验单独显示进度。中断后点击“继续安装”，复用原安装记录和已保存的下载。以后启动沿用同一环境，工具、文件和登录状态都保留。
@@ -42,7 +42,7 @@ Cage 不会把主机的系统账户、Claude 登录、浏览器资料或 SSH 密
 
 ## 下载量与磁盘空间
 
-Debian 13 基础镜像约 320–325 MiB，按处理器架构下载一份。虚拟磁盘的初始容量上限为 24 GiB，按实际写入增长；浏览器、编辑器、开发工具和按需安装的 Claude Desktop 另占空间。创建前请为镜像、虚拟磁盘、项目产物和更新备份留足空间。
+Ubuntu 基础镜像按处理器架构下载一份。虚拟磁盘的初始容量上限为 24 GiB，按实际写入增长；浏览器、编辑器、开发工具和按需安装的 Claude Desktop 另占空间。创建前请为镜像、虚拟磁盘、项目产物和更新备份留足空间。
 
 环境可以放在独立数据盘。应用安装目录、Cage 配置目录和环境存储分别管理，共享项目仍在你选择的原目录。选盘和换盘步骤见[环境存储](maintenance.md#迁移环境到另一块磁盘)。
 
@@ -70,13 +70,9 @@ Debian 13 基础镜像约 320–325 MiB，按处理器架构下载一份。虚�
 
 ## 早期版本创建的其他系统
 
-早期版本曾支持创建 macOS、Windows 11 或 Ubuntu 环境。随着 Cage 确立「轻量化本地隔离环境 + 开放插件市场（MCP + 扩展）」的路线，当前版本不再维护复杂的多系统客机，统一使用 Debian 13 环境，需要本机软件与桌面能力时直接通过[插件与插件市场](plugins.md)安全桥接：
+本分支使用 Lima 内置的 Ubuntu 24.04 模板创建新环境。已有 Debian 虚拟磁盘继续使用原系统，更新应用不会转换磁盘。需要同时保留两套环境时，请使用独立的配置目录和存储位置。共享项目仍然位于主机原目录，工具和登录信息保存在各自的客体磁盘中。
 
-- Cage 账户、代理、收藏、设置和已添加的项目继续使用，共享项目的文件一直保存在主机上，不受影响。
-- 旧系统的虚拟磁盘、安装介质和配置文件留在原配置目录与环境存储位置，Cage 不读取、不修改，也不删除它们。工作台首页会提示这些数据仍在磁盘上。
-- 首次启动时创建新的 Debian 环境。只保存在旧系统磁盘里的文件、工具和登录状态不会进入新环境，需要在新环境中重新登录 Claude。
-
-旧 Ubuntu 环境与 Debian 环境共用同一个环境存储位置，Cage 不会自动挪动它，因此启动时会提示 Ubuntu 客机已不再支持。在工作台首页的提示中点击“保留旧 Ubuntu 环境并新建 Debian”并确认后，Cage 先停止旧环境，把它的虚拟磁盘、安装镜像和系统选择记录按原有目录结构移到 Cage 配置目录下的 `state/guests-removed/ubuntu-<版本>-<时间>` 文件夹（环境存储放在其他磁盘时，该文件夹也在那块磁盘上；只移动，不复制、不删除，并附 `manifest.json` 列出移动的文件），再下载并创建 Debian 环境。环境内的账户名、主机名等创建配置沿用原设置。任一文件移动失败时，已移动的文件会放回原处，旧环境保持原样。
+早期版本用独立镜像记录创建的 Ubuntu 客机沿用原有的保留流程。工作台提示时，可以选择“保留旧 Ubuntu 环境并新建 Ubuntu”。旧磁盘、镜像与系统记录会移动到 `state/guests-removed/`，新环境需要重新登录。
 
 确认旧系统里没有需要保留的文件后，可以自行删除这些数据（包括 `state/guests-removed` 中的文件夹）以释放空间；删除前请先备份。
 

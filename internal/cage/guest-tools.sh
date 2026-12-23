@@ -19,6 +19,22 @@ cage_firefox_ready() {
 # both explicit installs and system upgrades. Never downgrade a used profile.
 cage_pin_firefox() {
   local installed policy=/etc/apt/preferences.d/00-firefox-esr
+  if grep -qx 'ID=ubuntu' /etc/os-release; then
+    local key=/etc/apt/keyrings/mozilla-firefox-esr.asc
+    local digest=3ecc63922b7795eb23fdc449ff9396f9114cb3cf186d6f5b53ad4cc3ebfbb11f
+    if ! printf '%s  %s\n' "$digest" "$key" | sha256sum --check --status 2>/dev/null; then
+      (
+        set -e
+        tmp=$(mktemp)
+        trap 'rm -f "$tmp"' EXIT
+        curl -fsSL --retry 3 https://packages.mozilla.org/apt/repo-signing-key.gpg -o "$tmp"
+        printf '%s  %s\n' "$digest" "$tmp" | sha256sum --check --status
+        sudo install -D -m 0644 "$tmp" "$key"
+      )
+    fi
+    printf 'deb [signed-by=%s] https://packages.mozilla.org/apt mozilla main\n' "$key" | sudo tee /etc/apt/sources.list.d/mozilla-firefox-esr.list >/dev/null
+    if declare -F cage_refresh_apt_sources >/dev/null; then cage_refresh_apt_sources; fi
+  fi
   installed=$(cage_firefox_version)
   if [[ $installed =~ ^installed\ ([0-9]+)\. ]] && (( BASH_REMATCH[1] > CAGE_FIREFOX_ESR_MAJOR )); then
     echo "Firefox ESR ${installed#installed } is newer than $CAGE_FIREFOX_ESR_MAJOR ESR. Automatic downgrade refused to protect browser profiles." >&2
@@ -47,7 +63,7 @@ cage_install_firefox() {
   shift
   candidate=$(LC_ALL=C APT_CONFIG="${CAGE_APT_CONFIG:-/dev/null}" apt-cache policy firefox-esr | awk '$1 == "Candidate:" {print $2}')
   if [[ $candidate != "$CAGE_FIREFOX_ESR_MAJOR".*esr* ]]; then
-    echo "Firefox $CAGE_FIREFOX_ESR_MAJOR ESR is unavailable from the configured Debian repositories (candidate: ${candidate:-none})." >&2
+    echo "Firefox $CAGE_FIREFOX_ESR_MAJOR ESR is unavailable from the configured APT repositories (candidate: ${candidate:-none})." >&2
     return 1
   fi
   # Startup repair runs without the optional mirror prefetcher.

@@ -425,13 +425,31 @@ func (l *Lima) Create(ctx context.Context, name, template string, s Settings, lo
 			if profile != nil {
 				identity.Hostname = profile.Hostname
 			}
+			if template == "template:ubuntu-24.04" {
+				var pinned []limatype.Image
+				for _, image := range tmpl.Config.Images {
+					if image.Variant == "server" && image.Digest.Validate() == nil && image.Digest.Algorithm() == "sha256" {
+						pinned = append(pinned, image)
+					}
+				}
+				if len(pinned) == 0 {
+					return errors.New("embedded Ubuntu template contains no pinned server image")
+				}
+				images, err := json.Marshal(pinned)
+				if err != nil {
+					return err
+				}
+				e = append(e, ".images = "+string(images))
+			}
 			if template == "template:debian-13" {
 				images, err := cageDebianImages(tmpl.Config.Images)
 				if err != nil {
 					return err
 				}
 				e = append(e, ".images = "+string(images))
-				// cloud-init rewrites Debian's mirror list after bootcmd.
+			}
+			if template == "template:ubuntu-24.04" || template == "template:debian-13" {
+				// cloud-init rewrites the distribution sources after bootcmd.
 				// Configure it immediately before Lima installs dependencies.
 				e = append(e, `.provision += [{"mode": "dependency", "script": `+strconv.Quote(cage.DebianPrepareScriptFor(os.Getenv(cage.DebianMirrorEnv)))+`}]`)
 			}

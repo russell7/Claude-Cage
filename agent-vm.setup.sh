@@ -199,7 +199,11 @@ if ! setup_done base; then
   echo "Installing base packages..."
   if [[ "${CLAUDE_CAGE:-}" == 1 ]]; then
     # This runs in the guest, through its configured DNS and proxy-only route.
-    package_host=$(. /etc/os-release; if [ "$ID" = ubuntu ]; then printf '%s' archive.ubuntu.com; else printf '%s' deb.debian.org; fi)
+    package_host=deb.debian.org
+    if grep -qx ID=ubuntu /etc/os-release; then
+      package_host=archive.ubuntu.com
+      if [[ $(dpkg --print-architecture) == arm64 ]]; then package_host=ports.ubuntu.com; fi
+    fi
     echo "Checking guest DNS for system packages..."
     if ! timeout 15 getent ahostsv4 mirrors.nju.edu.cn >/dev/null &&
        ! timeout 15 getent ahostsv4 mirrors.ustc.edu.cn >/dev/null &&
@@ -347,6 +351,7 @@ fi
 
 if [[ "$INSTALL_FIREFOX" == "1" && "${CLAUDE_CAGE:-}" == 1 ]]; then
   cage_pin_firefox
+  if grep -qx ID=ubuntu /etc/os-release; then apt_get update; fi
 fi
 if [[ "$INSTALL_FIREFOX" == "1" ]] && ! setup_done firefox; then
   # Install Firefox and dependencies for headless browsing

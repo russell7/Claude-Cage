@@ -91,6 +91,7 @@ test("localizeBackendMessage translates ErrLocalProxyNode and dynamic backend er
   const errLocalNode = "本机代理端口不能用作节点。请导入原客户端的具体节点，在 Cage 中按中转到最终出口的顺序重新配置并应用";
   const samples = [
     "Windows 可用物理内存不足 3 GiB（本次瞬时采样：可用物理内存 2.5 GiB，系统提交余量（提交上限减已提交量）18.6 GiB）。自动模式为 Windows 和虚拟机进程预留 1 GiB。请先关闭占用内存的应用。也可在“计算资源”中手动重新输入内存上限 2 GiB 并保存，但电脑可能会卡顿。",
+    "准备 Ubuntu 24.04 镜像失败：Windows 可用物理内存不足 3 GiB。自动模式为 Windows 和虚拟机进程预留 1 GiB。请先关闭占用内存的应用。也可在“计算资源”中手动重新输入内存上限 2 GiB 并保存，但电脑可能会卡顿。",
     "准备 Debian 13 镜像失败：Windows 可用物理内存不足 3 GiB。自动模式为 Windows 和虚拟机进程预留 1 GiB。请先关闭占用内存的应用。也可在“计算资源”中手动重新输入内存上限 2 GiB 并保存，但电脑可能会卡顿。",
     "启动环境失败：Windows 可用物理内存不足 3 GiB。自动模式为 Windows 和虚拟机进程预留 1 GiB。请先关闭占用内存的应用。也可在“计算资源”中手动重新输入内存上限 2 GiB 并保存，但电脑可能会卡顿。",
     "Windows 系统提交余量不足 3 GiB（本次瞬时采样：可用物理内存 17.8 GiB，系统提交余量（提交上限减已提交量）2.1 GiB）",

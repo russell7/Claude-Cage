@@ -308,10 +308,10 @@ fi
 // as Cage setup. Its version check also covers previously created guests.
 var DebianPrepareScript = DebianPrepareScriptFor("")
 
-// DebianMirrorEnv carries the workbench's Debian source choice to the host
+// DebianMirrorEnv carries the workbench's APT source choice to the host
 // cage CLI. It stays on the host: the guest receives the validated value as
 // a non-exported shell variable of the preparation script. The cloud image
-// build's CAGE_DEBIAN_MIRROR names a mirror URL instead, hence the distinct
+// build's CAGE_UBUNTU_MIRROR names a mirror URL instead, hence the distinct
 // name.
 const DebianMirrorEnv = "CAGE_DEBIAN_MIRROR_ORDER"
 
@@ -339,7 +339,7 @@ trap 'rm -rf "$_curl_compat_home"' EXIT
 `
 }
 
-// ValidDebianMirror reports whether preference names a Debian source policy:
+// ValidDebianMirror reports whether preference names an APT source policy:
 // "auto" (official first), "official" (pinned), or "nju" / "ustc" (that
 // domestic mirror first, the other next, the official source last).
 func ValidDebianMirror(preference string) bool {

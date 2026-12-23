@@ -297,7 +297,7 @@ func TestSetupBase(t *testing.T) {
 	if base == nil || base.Status != vm.Stopped || base.CPUs != 2 || base.Memory != 5<<30 || base.Disk != 12<<30 || len(base.Mounts) != 0 {
 		t.Fatalf("base: %+v", base)
 	}
-	if !strings.HasPrefix(te.fake.CallLog(), "delete base-building\ncreate base-building template:debian-13\nstart base-building\nshell base-building bash -l\nstop base-building\ndelete base\nclone base-building base\ndelete base-building") {
+	if !strings.HasPrefix(te.fake.CallLog(), "delete base-building\ncreate base-building template:ubuntu-24.04\nstart base-building\nshell base-building bash -l\nstop base-building\ndelete base\nclone base-building base\ndelete base-building") {
 		t.Errorf("calls:\n%s", te.fake.CallLog())
 	}
 	if len(stdin) != 1 {

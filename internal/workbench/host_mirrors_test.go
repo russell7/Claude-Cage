@@ -103,7 +103,7 @@ func TestProbeDebianMirrorsRecommendation(t *testing.T) {
 func TestProbeDebianMirrorsWithoutAnyReachableSource(t *testing.T) {
 	withMirrorFixture(t, "http://127.0.0.1:1")
 	client := &http.Client{Timeout: time.Second}
-	result := probeDebianMirrors(context.Background(), client, "trixie", "amd64")
+	result := probeDebianMirrors(context.Background(), client, "noble", "amd64")
 	if result.Recommended != "auto" || result.Domestic != "nju" || len(result.Samples) != 3 || result.Samples[0].Error == "" {
 		t.Fatalf("%+v", result)
 	}
@@ -201,10 +201,14 @@ func TestMirrorProbeClientUsesOnlyTheCageProxy(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer closeIdle()
-	result := probeDebianMirrors(context.Background(), client, "trixie", "amd64")
+	result := probeDebianMirrors(context.Background(), client, "noble", "amd64")
+	probeDebianMirrors(context.Background(), client, "noble", "arm64")
 	mu.Lock()
 	defer mu.Unlock()
-	want := []string{"CONNECT mirrors.nju.edu.cn:443", "CONNECT mirrors.ustc.edu.cn:443", "CONNECT deb.debian.org:443"}
+	want := []string{
+		"CONNECT mirrors.nju.edu.cn:443", "CONNECT mirrors.ustc.edu.cn:443", "CONNECT archive.ubuntu.com:443",
+		"CONNECT mirrors.nju.edu.cn:443", "CONNECT mirrors.ustc.edu.cn:443", "CONNECT ports.ubuntu.com:443",
+	}
 	if strings.Join(targets, "\n") != strings.Join(want, "\n") {
 		t.Fatalf("proxy saw %q, want %q", targets, want)
 	}
@@ -250,7 +254,7 @@ func TestProbeDebianMirrorsThroughRealProxy(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer closeIdle()
-	result := probeDebianMirrors(context.Background(), client, "trixie", debianGuestArch())
+	result := probeDebianMirrors(context.Background(), client, "noble", debianGuestArch())
 	for _, sample := range result.Samples {
 		t.Logf("%-12s %-22s %8.0f KB/s  %7d bytes  %s", sample.ID, sample.Host, sample.BytesPerSecond/1024, sample.Bytes, sample.Error)
 	}

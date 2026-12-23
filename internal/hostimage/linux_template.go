@@ -12,7 +12,7 @@ import (
 type AbandonedSystemError struct{ System string }
 
 func (e *AbandonedSystemError) Error() string {
-	return "此环境使用的 Ubuntu 客机已不再支持，现在只提供 Debian 环境；原有数据仍保留，未被改动。"
+	return "此环境使用旧版 Ubuntu 模板，请保留旧环境后新建 Ubuntu 24.04 环境；原有数据仍保留，未被改动。"
 }
 
 // AbandonedEnvironment names the no longer supported Linux system that the
@@ -108,7 +108,7 @@ func LinuxTemplate(state string) (string, error) {
 		if _, recordErr := os.Lstat(filepath.Join(state, "guest-media", sourceRecord)); !errors.Is(recordErr, os.ErrNotExist) {
 			return "", errors.New("所选 Linux 系统的安装模板缺失，请恢复原环境资料；不会改用其他系统")
 		}
-		return "template:debian-13", nil
+		return "template:ubuntu-24.04", nil
 	}
 	if err != nil {
 		return "", err
@@ -138,8 +138,8 @@ func LinuxSystem(state string) (string, error) {
 	if err != nil {
 		return "", err
 	}
-	if path == "template:debian-13" {
-		return "debian-13", nil
+	if path == "template:ubuntu-24.04" {
+		return "ubuntu-24.04", nil
 	}
 	plan, err := Load(filepath.Join(state, "guest-media"))
 	return plan.Host.System, err

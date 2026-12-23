@@ -147,7 +147,7 @@ func profileFilesForTest(t *testing.T, profile string) map[string]string {
 }
 
 // An environment that an earlier version created from Ubuntu is reported, is
-// never started or reinstalled as Debian, and keeps every file.
+// never started or reinstalled with the new template, and keeps every file.
 func TestExistingUbuntuEnvironmentIsReportedRefusedAndUntouched(t *testing.T) {
 	for _, system := range []string{"ubuntu-22.04", "ubuntu-24.04"} {
 		t.Run(system, func(t *testing.T) {
@@ -270,14 +270,14 @@ func TestPendingUbuntuInstallationIsRefusedAndOnlyWithdrawnUnstarted(t *testing.
 }
 
 // Nothing offers or accepts a new system choice: a profile without an
-// environment starts Debian 13, and every other system is refused.
-func TestNewEnvironmentAcceptsOnlyDebian13(t *testing.T) {
+// environment starts Ubuntu 24.04, and every other system is refused.
+func TestNewEnvironmentAcceptsOnlyUbuntu2404(t *testing.T) {
 	s := testServer(t)
 	view, err := s.guestInstallView()
 	if err != nil || view.Pending != nil || view.Available || view.Reason != "" {
 		t.Fatalf("clean profile has an installation view: %+v %v", view, err)
 	}
-	for _, body := range []string{`{"guest_system":"ubuntu-22.04"}`, `{"guest_system":"ubuntu-24.04"}`, `{"guest_system":"debian-12"}`} {
+	for _, body := range []string{`{"guest_system":"ubuntu-22.04"}`, `{"guest_system":"debian-13"}`, `{"guest_system":"debian-12"}`} {
 		response := desktopRequestForTest(s, http.MethodPost, "/api/start", []byte(body))
 		if response.Code != http.StatusConflict || s.jobs.snapshot().ID != "" {
 			t.Fatalf("%s was accepted: %d %s", body, response.Code, response.Body.String())
@@ -339,8 +339,8 @@ func removedGuestFoldersForTest(t *testing.T, s *Server) []string {
 
 // Only an explicit choice in the Cage window moves an Ubuntu environment:
 // every file keeps its content and its place relative to state, under
-// state/guests-removed, and Debian is then started in a fresh environment.
-func TestSettingAsideUbuntuEnvironmentMovesItUnchangedBeforeDebian(t *testing.T) {
+// state/guests-removed, and a new Ubuntu environment is then started.
+func TestSettingAsideLegacyUbuntuEnvironmentPreservesFiles(t *testing.T) {
 	s := testServer(t)
 	stateDir := filepath.Join(s.profile, "state")
 	owned := ubuntuEnvironmentForTest(t, s, "ubuntu-22.04")
@@ -411,7 +411,7 @@ func TestSettingAsideUbuntuEnvironmentMovesItUnchangedBeforeDebian(t *testing.T)
 	}
 	profileFile := filepath.Join(s.profile, guestprofile.Filename)
 	if data, err := os.ReadFile(profileFile); err != nil || string(data) != before[profileFile] {
-		t.Fatal("the account settings did not stay for Debian", err)
+		t.Fatal("the account settings did not stay for Ubuntu", err)
 	}
 	if data, err := os.ReadFile(filepath.Join(folders[0], "profile", guestprofile.Filename)); err != nil || string(data) != before[profileFile] {
 		t.Fatal("the account settings were not copied with the old environment", err)
@@ -424,8 +424,8 @@ func TestSettingAsideUbuntuEnvironmentMovesItUnchangedBeforeDebian(t *testing.T)
 	if found := s.abandonedGuestList(); len(found) != 0 || s.abandonedEnvironmentSystem() != "" {
 		t.Fatalf("still reported after setting aside: %v", found)
 	}
-	if system, err := s.installedLinuxSystem(); err != nil || system != guestos.Debian13 {
-		t.Fatalf("next start does not create Debian: %q %v", system, err)
+	if system, err := s.installedLinuxSystem(); err != nil || system != guestos.Ubuntu2404 {
+		t.Fatalf("next start does not create Ubuntu: %q %v", system, err)
 	}
 	// Nothing is left to set aside.
 	if response := desktopRequestForTest(s, http.MethodPost, "/api/start", []byte(`{"set_aside_abandoned":true}`)); response.Code != http.StatusConflict {
@@ -466,7 +466,7 @@ func TestSettingAsideRunningUbuntuEnvironmentChangesNothing(t *testing.T) {
 	}
 }
 
-// The programs started after the check, such as Debian's setup, take an
+// The programs started after the check, such as Ubuntu's setup, take an
 // inherited LIMA_HOME for the user's own Lima home and refuse to run.
 func TestAbandonedVMCheckLeavesLimaHomeAlone(t *testing.T) {
 	s := testServer(t)

@@ -37,7 +37,7 @@ func TestLinuxInspectionRequiresUEFIFirmware(t *testing.T) {
 	}
 
 	r = linuxInspection("amd64", pass, found)
-	if !r.HostCheckPassed || r.Guest != Debian13 || r.WorkbenchSupport != "supported" || !strings.Contains(r.Detail, ovmf) {
+	if !r.HostCheckPassed || r.Guest != Ubuntu2404 || r.WorkbenchSupport != "supported" || !strings.Contains(r.Detail, ovmf) {
 		t.Fatalf("QEMU, KVM and firmware: %+v", r)
 	}
 

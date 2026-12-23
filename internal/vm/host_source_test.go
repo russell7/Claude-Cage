@@ -46,7 +46,7 @@ func TestHostLinuxImageHasNoFallbackOrHostMounts(t *testing.T) {
 	if err := hostimage.ClearLinuxTemplate(directory, plan); err != nil {
 		t.Fatal(err)
 	}
-	if path, err := hostimage.LinuxTemplate(directory); err != nil || path != "template:debian-13" {
+	if path, err := hostimage.LinuxTemplate(directory); err != nil || path != "template:ubuntu-24.04" {
 		t.Fatalf("selection was retained: %q %v", path, err)
 	}
 }

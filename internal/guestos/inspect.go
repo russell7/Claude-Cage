@@ -5,9 +5,9 @@ package guestos
 // Windows11 name guests that are no longer installed; they remain so that
 // installation records written by earlier versions can still be read.
 const (
-	Debian13  = "debian-13"
-	MacOS     = "macos"
-	Windows11 = "windows-11"
+	Ubuntu2404 = "ubuntu-24.04"
+	MacOS      = "macos"
+	Windows11  = "windows-11"
 )
 
 // Inspection keeps host capability separate from availability in the workbench.

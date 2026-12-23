@@ -45,7 +45,7 @@ func parseSetupProgress(line string) *SetupProgress {
 		if err != nil || te != nil || received < 0 || total < -1 || (total > 0 && received > total) {
 			return nil
 		}
-		return &SetupProgress{Phase: "image", Label: "正在下载 Debian 13 镜像", Received: &received, Total: max(total, 0)}
+		return &SetupProgress{Phase: "image", Label: "正在下载 Ubuntu 24.04 镜像", Received: &received, Total: max(total, 0)}
 	}
 	if strings.HasPrefix(line, "CAGE_TOOL_BYTES ") {
 		fields := strings.Fields(line)
@@ -84,7 +84,7 @@ func parseSetupProgress(line string) *SetupProgress {
 	case "CAGE_IMAGE_READY":
 		return &SetupProgress{Phase: "image", Label: "正在启动 Linux 基础环境"}
 	case "CAGE_IMAGE_VERIFY":
-		return &SetupProgress{Phase: "image", Label: "正在校验 Debian 镜像"}
+		return &SetupProgress{Phase: "image", Label: "正在校验 Ubuntu 镜像"}
 	case "Installing packages inside VM...", "Installing base packages...":
 		return &SetupProgress{Phase: "packages", Label: "正在安装 Linux 基础软件包"}
 	case "Installing Python 3...":
@@ -141,7 +141,7 @@ func cloudInitAPTLabel(line string) string {
 	if !ok {
 		return ""
 	}
-	const index, install = "正在下载 Debian 软件索引", "正在安装基础依赖"
+	const index, install = "正在下载系统软件索引", "正在安装基础依赖"
 	fields := strings.Fields(line)
 	if len(fields) == 0 {
 		return ""
@@ -176,7 +176,7 @@ func cloudInitAPTLabel(line string) string {
 }
 
 func guestProgressName(system string) string {
-	return map[string]string{"debian-12": "Debian 12", "debian-13": "Debian 13"}[system]
+	return map[string]string{"debian-12": "Debian 12", "debian-13": "Debian 13", "ubuntu-24.04": "Ubuntu 24.04"}[system]
 }
 
 func (e *jobExecution) setSetupProgress(p *SetupProgress) {

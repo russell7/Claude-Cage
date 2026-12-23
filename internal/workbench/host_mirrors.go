@@ -15,16 +15,16 @@ import (
 	"github.com/Lee-xeo/Claude-Cage/internal/cage"
 )
 
-// Debian APT sources the guest may use. The probe downloads a package index
+// Ubuntu APT sources the guest may use. The probe downloads a package index
 // from each through the user's proxy, because the guest reaches them the same
 // way: the guest's own probe only tells whether a source answers, not whether
 // a domestic mirror is several times faster than the official CDN (a direct
 // domestic connection) or several times slower (an overseas exit). The IDs of
 // the domestic mirrors are also the preference values that put them first.
 var debianMirrorCandidates = []struct{ ID, Name, URL string }{
-	{"nju", "南京大学镜像", "https://mirrors.nju.edu.cn/debian"},
-	{"ustc", "中国科学技术大学镜像", "https://mirrors.ustc.edu.cn/debian"},
-	{"official", "Debian 官方源（CDN）", "https://deb.debian.org/debian"},
+	{"nju", "南京大学镜像", "https://mirrors.nju.edu.cn/ubuntu"},
+	{"ustc", "中国科学技术大学镜像", "https://mirrors.ustc.edu.cn/ubuntu"},
+	{"official", "Ubuntu 官方源（CDN）", "https://archive.ubuntu.com/ubuntu"},
 }
 
 const (
@@ -72,6 +72,13 @@ func probeDebianMirrors(ctx context.Context, client *http.Client, suite, arch st
 	for _, candidate := range debianMirrorCandidates {
 		if ctx.Err() != nil {
 			break
+		}
+		if arch == "arm64" && suite == "noble" {
+			if candidate.ID == "official" {
+				candidate.URL = "https://ports.ubuntu.com/ubuntu-ports"
+			} else {
+				candidate.URL += "-ports"
+			}
 		}
 		sample := mirrorSample{ID: candidate.ID, Name: candidate.Name}
 		if u, err := url.Parse(candidate.URL); err == nil {
@@ -178,7 +185,7 @@ func (s *Server) hostDebianMirrors(w http.ResponseWriter, r *http.Request) {
 	defer closeIdle()
 	ctx, cancel := context.WithTimeout(r.Context(), time.Duration(len(debianMirrorCandidates))*(mirrorProbeBudget+3*time.Second))
 	defer cancel()
-	result := probeDebianMirrors(ctx, client, "trixie", debianGuestArch())
+	result := probeDebianMirrors(ctx, client, "noble", debianGuestArch())
 	result.Preference = result.Recommended
 	sort.SliceStable(result.Samples, func(i, j int) bool { return result.Samples[i].BytesPerSecond > result.Samples[j].BytesPerSecond })
 	jsonReply(w, result)
@@ -192,7 +199,7 @@ func (s *Server) chooseDebianMirror(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if !cage.ValidDebianMirror(input.Preference) {
-		http.Error(w, "Debian 软件源只能选择官方源优先、指定国内镜像优先或固定官方源。", http.StatusBadRequest)
+		http.Error(w, "Ubuntu 软件源只能选择官方源优先、指定国内镜像优先或固定官方源。", http.StatusBadRequest)
 		return
 	}
 	s.mu.Lock()

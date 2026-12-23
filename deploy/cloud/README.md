@@ -2,11 +2,11 @@
 
 本目录面向部署 Cage 的维护者。云端运行控制服务和持久容器，本地客户端通过 SSH 使用工作台。容器文件系统、浏览器资料、开发工具及网络出口留在服务器；控制端口保持回环监听。运行边界见[云端使用指南](../../docs/guide/cloud.md)。
 
-这里提供开发构建材料，尚未发布云端镜像或安装包。`Dockerfile.guest` 构建 Debian 13 基础层，完整工具与 Cage 服务继续使用仓库中的共同安装脚本。基础层本身不能当作完整工作环境交付。镜像可在 Linux amd64 和 ARM64 上原生构建。此前在 amd64 实测了无 KVM 容器内的终端、浏览器、编辑器及 Claude Desktop 的 Chat/Code 安装路径；依赖嵌套虚拟机的 Cowork 不在支持承诺内。Desktop 已验证安装、启动及欢迎页，未使用真实第三方账户验收聊天。
+这里提供开发构建材料，尚未发布云端镜像或安装包。`Dockerfile.guest` 构建 Ubuntu 24.04 LTS 基础层，完整工具与 Cage 服务继续使用仓库中的共同安装脚本。基础层本身不能当作完整工作环境交付。镜像可在 Linux amd64 和 ARM64 上原生构建。此前的 Debian 版在 amd64 实测了无 KVM 容器内的终端、浏览器、编辑器及 Claude Desktop 的 Chat/Code 安装路径；依赖嵌套虚拟机的 Cowork 不在支持承诺内。Desktop 已验证安装、启动及欢迎页，未使用真实第三方账户验收聊天。
 
 ## 从 Cage 侧栏部署
 
-用普通 SSH 用户连接下文列出的 Linux x86_64 或 ARM64 主机。首次部署使用空的配置目录，用户核验指纹并点击「部署并连接」后，桌面端根据服务器报告的架构选用同版本的部署包。服务器校验包及其中的架构，下载并校验容器引擎和固定摘要的 Debian 基础镜像，再执行与本机环境共用的工具安装脚本。服务器在配置目录的 `cloud-host/` 下保存程序和私有引擎，在 systemd 用户目录注册以配置路径区分的服务。工作台就绪后即可创建或解锁服务器上的 Cage 账户。再次连接会沿用该实例，服务停止时会自动启动。部署中断后可用同一安装包重试。
+用普通 SSH 用户连接下文列出的 Linux x86_64 或 ARM64 主机。首次部署使用空的配置目录，用户核验指纹并点击「部署并连接」后，桌面端根据服务器报告的架构选用同版本的部署包。服务器校验包及其中的架构，下载并校验容器引擎和固定摘要的 Ubuntu 基础镜像，再执行与本机环境共用的工具安装脚本。服务器在配置目录的 `cloud-host/` 下保存程序和私有引擎，在 systemd 用户目录注册以配置路径区分的服务。工作台就绪后即可创建或解锁服务器上的 Cage 账户。再次连接会沿用该实例，服务停止时会自动启动。部署中断后可用同一安装包重试。
 
 桌面构建默认仍只生成 `cloud-linux-amd64.tar` 及其校验文件。需要同时支持两种服务器架构时，在构建桌面应用前设置 `CAGE_CLOUD_KIT_ARCHES=all`（PowerShell：`$env:CAGE_CLOUD_KIT_ARCHES = 'all'`）。已构建前端和 Tailscale 客体组件时，也可用 `node scripts/bundle-cloud-kit.mjs --arch arm64 <桌面后端程序所在目录>` 为尚未签名的完整版开发产物补充 ARM64 包。轻量客户端使用 `node scripts/bundle-cloud-kit.mjs --container-only --arch arm64 <桌面后端程序所在目录>`。两个文件（`.tar` 和 `.tar.sha256`）必须与桌面应用中的 Cage 后端在同一目录，且应从同一版本源码构建。缺少相应包时，客户端提示改用带该包的构建或手动部署。
 
@@ -94,9 +94,9 @@ cage_engine="$HOME/.claude-cage/container-engine/tools/docker"
 
 Linux ARM64（aarch64）服务器可在本机原生构建：后端改用 `GOARCH=arm64`，在服务器上准备同架构的 rootless Docker，并用 `bash scripts/fetch-linux-proxy-core.sh --arch arm64` 下载固定版本的 Mihomo（位于 `_output/linux-deps/arm64/mihomo`）。`build-guest.sh` 接受 `aarch64`，基础镜像为同一固定摘要的多平台清单。ARM64 服务器支持与本地 ARM64 桌面应用的支持范围独立。
 
-通过 `Dockerfile.guest` 构建基础层，再创建独立的镜像构建容器。构建容器不挂载项目、个人主目录、代理配置或账户；安装下载使用单独的构建网络。默认 Debian 镜像已经固定 digest，APT 继续验证发行版签名。若部署网络需要镜像站，只调整构建阶段的 Debian 软件源，保留签名验证；基础层和完整镜像提交前均恢复 `deb.debian.org` 官方源，以符合运行环境的维护下载来源限制。
+通过 `Dockerfile.guest` 构建基础层，再创建独立的镜像构建容器。构建容器不挂载项目、个人主目录、代理配置或账户；安装下载使用单独的构建网络。默认 Ubuntu 镜像已经固定 digest，APT 继续验证发行版签名。若部署网络需要镜像站，只调整构建阶段的 Ubuntu 软件源，保留签名验证；基础层和完整镜像提交前均恢复 Ubuntu 官方源，以符合运行环境的维护下载来源限制。
 
-基础层在批量安装前使用共用的 `internal/cage/apt-bootstrap.sh` 检查 APT。Debian 13 的 APT 低于 3.0.4 时先通过官方安全源升级，期间禁用旧版 APT 的内置重试。只有升级包下载因连接提前断开或超时而失败时，脚本才会用新的 APT 进程继续下载，最多重试两次。升级包摘要校验失败时立即停止。`build-guest.sh` 将该脚本与 Dockerfile 复制到本次构建的临时上下文，部署工具包包含同一份脚本。升级失败会保留构建证据并停止后续安装。
+Ubuntu 构建从官方基础层保留一份原始软件源配置，导出前恢复并逐字节核对。Firefox ESR 使用 Mozilla 的签名 APT 仓库。
 
 使用[完整镜像构建脚本](build-guest.sh)建立本次构建独占的父 slice、网络和容器。脚本检查实际 rootless 引擎和父层上限，再执行共同安装脚本；命名带唯一后缀，避免覆盖已有环境。
 
@@ -132,7 +132,7 @@ exec /sbin/init
 
 脚本默认生成本地 `cage-guest:development` 镜像，并在 `_output/cloud-images/build.*` 保存 image ID、导出的 `cage-guest.tar`、`SHA256SUMS`、安装脚本和日志。成功后只回收当轮创建的构建容器与网络；失败时保留它们供检查。没有推送镜像、创建 Git 标签或发布版本的步骤。
 
-离线准备了相同 Debian 基底时，可用 `CAGE_GUEST_BASE_IMAGE` 指定已经校验的本地 image ID；它必须固定为 SHA-256。需要其他 Debian 镜像站时，`CAGE_DEBIAN_MIRROR` 接受 HTTP(S) 源站地址，例如 `http://mirrors.aliyun.com`，APT 签名验证保持开启。[软件源恢复脚本](restore-apt-sources.sh)在提交镜像前校验并恢复 Debian 主仓库和安全仓库的官方 URI，保留发行版、组件与签名密钥配置，不改 NodeSource 等其他来源。
+离线准备了相同 Ubuntu 基底时，可用 `CAGE_GUEST_BASE_IMAGE` 指定已经校验的本地 image ID；它必须固定为 SHA-256。需要其他 Ubuntu 镜像站时，`CAGE_UBUNTU_MIRROR` 接受 HTTP(S) 源站地址，例如 `http://mirrors.aliyun.com`，APT 签名验证保持开启。[软件源恢复脚本](restore-apt-sources.sh)在提交镜像前恢复 Ubuntu 主仓库和安全仓库的官方 URI，保留发行版、组件与签名密钥配置，不改 NodeSource 等其他来源。
 
 ## 安装并连接控制服务
 
@@ -209,4 +209,4 @@ systemctl --user enable --now cage-server.service
 
 普通无 KVM VPS 上的 rootless Docker 已完成 systemd、FUSE/SSHFS、受控网络、资源父层、持久化与工作台真实操作验证。Podman 及其他云端发行版的行为未纳入此验证范围。
 
-构建脚本已检查 shell 语法，并实际运行到独立父 slice、网络、固定 Debian 基底构建、systemd 与共同工具安装入口；完整工具安装、身份清理、镜像检查和导出分别完成了真实验证。整段自动脚本未从头到尾重复执行完毕。测试用户未开启 linger，也未执行服务器重启，因此无人登录常驻与重启恢复仍需单独验收。
+此前的 Debian 版构建脚本已检查 shell 语法，并实际运行到独立父 slice、网络、固定 Debian 基底构建、systemd 与共同工具安装入口；完整工具安装、身份清理、镜像检查和导出分别完成了真实验证。整段自动脚本未从头到尾重复执行完毕。测试用户未开启 linger，也未执行服务器重启，因此无人登录常驻与重启恢复仍需单独验收。

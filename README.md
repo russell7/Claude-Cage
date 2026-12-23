@@ -34,7 +34,7 @@
 
 作为一个只是想和 Claude 对话与合作的正常用户，受够了折腾各种 VPS，指纹浏览器，环境检测，面对封号的担惊受怕和财产损失。我们提出 **Claude Cage** 项目：**一个开箱即用的桌面程序，配置好自己的网络代理，集中管理轻量化隔离环境、时区语言、环境检查与插件能力。**
 
-Claude Cage 在一个小型的 Debian 13 环境里运行官方 Claude Code 和 Claude Desktop，macOS、Windows 和 Linux 上都是同一个环境。终端、浏览器、编辑器、官方 Claude Desktop 与插件市场汇集在同一个工作台，项目按需共享，网络独立管理；既可以通过插件安全调用本机能力，也可以连接自己的服务器，或用手机接续电脑上的任务。支持以下几个重点功能：
+Claude Cage 在一个小型的 Ubuntu 24.04 LTS 环境里运行官方 Claude Code 和 Claude Desktop，macOS、Windows 和 Linux 上都是同一个环境。终端、浏览器、编辑器、官方 Claude Desktop 与插件市场汇集在同一个工作台，项目按需共享，网络独立管理；既可以通过插件安全调用本机能力，也可以连接自己的服务器，或用手机接续电脑上的任务。支持以下几个重点功能：
 
 - 和主机隔离的网络设置，Cage 自己接管和代理内部的所有网络流量
 - 和主机隔离的指纹设置，包括时区、语言等，支持自动与代理 IP 同步
@@ -58,7 +58,7 @@ Claude Cage 在一个小型的 Debian 13 环境里运行官方 Claude Code 和 C
 - **在本机终端使用 Claude Code（v0.2.2 功能）。** `cage login` 打开 Cage 浏览器，供你登录 Claude 账号。在项目目录输入 `cage claude` 即可共享当前文件夹并用默认账号打开会话，支持 Claude Code 原生参数和管道。要只在这次调用使用名为 `sarah` 的账号，输入 `cage sarah`。单独输入 `cage` 可查看帮助。`cage start` 可提前在后台启动 Cage 服务和本机虚拟机，等环境就绪后返回。`cage up` 打开或唤回桌面工作台。用 `cage update` 可直接在终端升级 Cage。v0.2.2 的 npm 包发布后，也可用 `npm install -g claude-cage` 安装。 [终端命令与示例](docs/guide/workbench.md#在本机终端使用-claude-code)
 - **在一个窗口里完成工作。** 用终端运行 Claude Code，用编辑器查看改动，用 Cage 浏览器预览服务和完成登录。
 - **通过插件市场解锁全部能力。** 内置开放的[插件市场（cage-plugins）](https://github.com/Lee-xeo/cage-plugins)，插件 = MCP + 扩展：既能让环境里的 Claude 通过标准 MCP 安全、受控地使用本机能力（如桌面键鼠控制、Office 文档、Blender、命令行工具等），也能通过沙箱页面定制 Cage 工作台。主机插件默认受权限声明与弹窗确认保护。 [插件与插件市场](docs/guide/plugins.md) · [开发规范](docs/plugins.md)
-- **三个平台，同一个轻量化环境。** macOS、Windows 和 Linux 上的 Cage 都运行同一个轻量化 Debian 13 环境，无需维护复杂的多系统客机，工具与操作方式一致。 [Debian 环境](docs/guide/guest-systems.md)
+- **三个平台，同一个轻量化环境。** macOS、Windows 和 Linux 上的 Cage 都运行同一个轻量化 Ubuntu 24.04 LTS 环境，无需维护复杂的多系统客机，工具与操作方式一致。 [Ubuntu 环境](docs/guide/guest-systems.md)
 - **控制共享范围。** 只共享默认工作区和明确打开的项目文件夹；主机的 Claude 登录、浏览器配置和 SSH 密钥不会自动导入。
 - **看清网络状态。** 内置代理管理支持导入订阅、选择节点和检查出口。关键检查未通过时，环境保持离线；代理不可用时没有直连回退。
 - **下次继续使用。** 工具、文件和登录状态保存在虚拟磁盘里，关闭窗口可以保留后台任务。
@@ -91,11 +91,11 @@ Cage 支持 macOS、Windows 和 Linux：macOS 14+ 的 Apple Silicon Mac 与 Inte
 2. macOS：打开安装包，将 **Cage** 拖入 **Applications（应用程序）**，再从“应用程序”启动。Windows：[安装说明](docs/windows.md#安装并开始工作) · Linux：[安装说明](docs/linux.md#安装并开始工作)。
 3. 按应用内引导配置自己的代理，启动环境后打开项目。
 
-安装包随附工作台和代理核心，无需先安装 Go、Node.js、Docker 或 Clash。首次创建环境时选择存储位置，Cage 会下载 Debian 13 镜像和开发工具。Cage 不提供代理服务或 Claude 账户。
+安装包随附工作台和代理核心，无需先安装 Go、Node.js、Docker 或 Clash。首次创建环境时选择存储位置，Cage 会下载 Ubuntu 24.04 LTS 镜像和开发工具。Cage 不提供代理服务或 Claude 账户。
 
 Windows 安装向导和 Cage 首次打开时按主机的显示语言预选界面语言，第一屏可以改选。支持的语言见上方列表，之后也可在「设置 → 通用 → 界面语言」切换。 [界面语言说明](docs/guide/settings.md#界面语言)
 
-源码与安装包公开，版本说明和校验文件见 [GitHub Releases](https://github.com/Lee-xeo/Claude-Cage/releases)。从源码构建工作台需安装 `uv`，平台工具详见[构建说明](.github/CONTRIBUTING.md#工作台构建)。环境的要求、镜像来源与数据保留方式见[Debian 环境](docs/guide/guest-systems.md)。Intel Mac 的构建与验证见 [Intel Mac 说明](docs/intel-macos-development.md)。
+源码与安装包公开，版本说明和校验文件见 [GitHub Releases](https://github.com/Lee-xeo/Claude-Cage/releases)。从源码构建工作台需安装 `uv`，平台工具详见[构建说明](.github/CONTRIBUTING.md#工作台构建)。环境的要求、镜像来源与数据保留方式见[Ubuntu 环境](docs/guide/guest-systems.md)。Intel Mac 的构建与验证见 [Intel Mac 说明](docs/intel-macos-development.md)。
 
 功能以所用构建为准，公开安装包的能力与验证范围以发行说明为准。
 
@@ -118,7 +118,7 @@ macOS 和已签名 Windows 版本支持通过所选代理更新；Windows 未签
 ## 使用前了解这些边界
 
 - 共享项目中的修改和删除直接影响本机原文件，包括 Git 操作。请使用版本控制或备份，并核对提交结果。
-- 同一份 Cage 配置中的项目共用同一个 Debian 环境及其中的工具、账户与文件系统，项目之间没有独立隔离。
+- 同一份 Cage 配置中的项目共用同一个 Ubuntu 环境及其中的工具、账户与文件系统，项目之间没有独立隔离。
 - 默认公网出站支持 IPv4 TCP，DNS 通过同一代理；公网 UDP、IPv6、ICMP 及主机和局域网直连受限。主动启用 Tailscale 后，可按私网权限连接设备。
 - 网络检查展示当前配置和采样证据，无法保证账户不会受到平台限制，也不能代替完整的虚拟化安全审计。
 
@@ -132,7 +132,7 @@ macOS 和已签名 Windows 版本支持通过所选代理更新；Windows 未签
 |---|---|
 | 让自己的 Agent 下载、安装、配置和排查 Cage | [Agent 使用指南](https://claude-cage.com/docs/agent/) |
 | 第一次安装、配置代理、打开项目 | [安装与首次启动](https://claude-cage.com/docs/installation/) |
-| 了解 Debian 环境的要求、空间与数据保留 | [Debian 环境](https://claude-cage.com/docs/guest-systems/) |
+| 了解 Ubuntu 环境的要求、空间与数据保留 | [Ubuntu 环境](docs/guide/guest-systems.md) |
 | 安装市场插件、管理主机授权与权限边界 | [插件与插件市场](https://claude-cage.com/docs/plugins/) |
 | 开发 MCP 工具或自定义页面插件并上架 | [插件开发规范](docs/plugins.md) |
 | 浏览与提交社区插件到开放市场 | [cage-plugins 插件市场](https://github.com/Lee-xeo/cage-plugins) |

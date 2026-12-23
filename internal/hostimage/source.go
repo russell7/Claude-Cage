@@ -24,13 +24,13 @@ type Identity struct {
 	Arch     string `json:"arch"`
 }
 
-// IsLinux reports whether system is a Linux image this version still runs.
+// IsLinux reports whether a saved host-image plan can still be resumed.
 func IsLinux(system string) bool {
 	return system == "debian-12" || system == "debian-13"
 }
 
-// AbandonedLinux names the Linux guest systems earlier versions installed and
-// this version no longer runs.
+// AbandonedLinux identifies obsolete host-image plans. New Ubuntu guests
+// use the embedded Lima template and have no such plan.
 func AbandonedLinux(system string) bool {
 	return system == "ubuntu-22.04" || system == "ubuntu-24.04"
 }

@@ -33,11 +33,32 @@ case "$preference" in
   ustc) domestic="https://mirrors.ustc.edu.cn https://mirrors.nju.edu.cn";;
   *) echo "Invalid $source: use auto, official, nju or ustc." >&2; exit 1;;
 esac
-for repository in debian debian-security; do
+repositories="debian debian-security"
+. /etc/os-release
+if [ "${ID:-}" = ubuntu ]; then
+  case "$(dpkg --print-architecture)" in
+    amd64) repositories=ubuntu; archive=https://archive.ubuntu.com/ubuntu ;;
+    arm64) repositories=ubuntu-ports; archive=https://ports.ubuntu.com/ubuntu-ports ;;
+    *) exit 1 ;;
+  esac
+  # Cloud builds manage temporary sources and restore them before export.
+  [ ! -f /.dockerenv ] || exit 0
+  mkdir -p /etc/apt/mirrors
+  list="/etc/apt/mirrors/$repositories.list"
+  if [ ! -e "$list" ]; then
+    printf '%s\n' "$archive" > "$list"
+  fi
+  # Keep the security pocket and custom repositories intact.
+  sources=/etc/apt/sources.list.d/ubuntu.sources
+  if [ -f "$sources" ]; then
+    sed -Ei "s#^URIs: https?://([a-z0-9-]+[.])?(archive[.]ubuntu[.]com|ports[.]ubuntu[.]com)/$repositories/?\$#URIs: mirror+file:$list#" "$sources"
+  fi
+fi
+for repository in $repositories; do
   list="/etc/apt/mirrors/$repository.list"
   [ -f "$list" ] || continue
   content=$(cat "$list")
-  official="https://deb.debian.org/$repository"
+  official="${archive:-https://deb.debian.org/$repository}"
   old=$(printf '%s\tpriority:%s\n' "https://mirrors.nju.edu.cn/$repository" 1 "https://mirrors.ustc.edu.cn/$repository" 2 "$official" 3)
   case "$content" in
     "$official"|"$old"|'# Managed Debian mirrors'*|'# Cage managed Debian mirrors'*) ;;
@@ -66,7 +87,7 @@ for repository in debian debian-security; do
         priority=$((priority + 1))
         printf '%s\tpriority:%s\n' "$mirror" "$priority" >> "$stage"
       else
-        printf 'Debian mirror unavailable; using the next source: %s\n' "$mirror"
+        printf 'APT mirror unavailable; using the next source: %s\n' "$mirror"
       fi
     done
   fi

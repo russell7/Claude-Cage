@@ -8,20 +8,20 @@ import (
 	"testing"
 )
 
-func TestMacInspectionReportsDebianWorkbench(t *testing.T) {
+func TestMacInspectionReportsUbuntuWorkbench(t *testing.T) {
 	ready := macInspection("arm64", 1, nil)
-	if ready.Guest != Debian13 || ready.WorkbenchSupport != "supported" || !ready.HostCheckPassed {
+	if ready.Guest != Ubuntu2404 || ready.WorkbenchSupport != "supported" || !ready.HostCheckPassed {
 		t.Fatalf("Apple Silicon with hypervisor: %+v", ready)
 	}
 	missing := macInspection("arm64", 0, nil)
 	if missing.Undetermined {
 		t.Fatalf("a read kern.hv_support=0 is a result, not undetermined: %+v", missing)
 	}
-	if missing.Guest != Debian13 || missing.WorkbenchSupport != "supported" || missing.HostCheckPassed || !strings.Contains(missing.Detail, "未检测到 macOS 系统虚拟化") {
+	if missing.Guest != Ubuntu2404 || missing.WorkbenchSupport != "supported" || missing.HostCheckPassed || !strings.Contains(missing.Detail, "未检测到 macOS 系统虚拟化") {
 		t.Fatalf("Apple Silicon without hypervisor: %+v", missing)
 	}
 	intel := macInspection("amd64", 1, nil)
-	if intel.Guest != Debian13 || intel.WorkbenchSupport != "supported" || !intel.HostCheckPassed || intel.Detail == "" {
+	if intel.Guest != Ubuntu2404 || intel.WorkbenchSupport != "supported" || !intel.HostCheckPassed || intel.Detail == "" {
 		t.Fatalf("Intel Mac with hypervisor: %+v", intel)
 	}
 	intelMissing := macInspection("amd64", 0, nil)
@@ -44,10 +44,10 @@ func TestMacInspectionDistinguishesProbeErrorsFromUnsupportedHost(t *testing.T) 
 			} {
 				t.Run(name, func(t *testing.T) {
 					r := macInspection(goarch, 0, probeErr)
-					if r.Guest != Debian13 || r.WorkbenchSupport != "supported" || r.HostCheckPassed || !r.Undetermined {
+					if r.Guest != Ubuntu2404 || r.WorkbenchSupport != "supported" || r.HostCheckPassed || !r.Undetermined {
 						t.Fatalf("unexpected inspection for %s/%s: %+v", goarch, name, r)
 					}
-					if strings.Contains(r.Detail, "未检测到") || strings.Contains(r.Detail, "无法运行 Debian 工作台") {
+					if strings.Contains(r.Detail, "未检测到") || strings.Contains(r.Detail, "无法运行 Ubuntu 工作台") {
 						t.Fatalf("permission error misreported as missing virtualization: %q", r.Detail)
 					}
 					for _, want := range []string{"无权检测", "kern.hv_support", probeErr.Error(), "沙箱", "sysctl kern.hv_support", "无需重建或重装"} {
@@ -60,7 +60,7 @@ func TestMacInspectionDistinguishesProbeErrorsFromUnsupportedHost(t *testing.T) 
 
 			otherErr := errors.New("sysctl unavailable")
 			r := macInspection(goarch, 1, otherErr)
-			if r.Guest != Debian13 || r.WorkbenchSupport != "supported" || r.HostCheckPassed {
+			if r.Guest != Ubuntu2404 || r.WorkbenchSupport != "supported" || r.HostCheckPassed {
 				t.Fatalf("probe error should never report hostCheckPassed=true: %+v", r)
 			}
 			if strings.Contains(r.Detail, "未检测到") || strings.Contains(r.Detail, "无权检测") {

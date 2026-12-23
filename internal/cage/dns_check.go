@@ -11,6 +11,7 @@ import (
 	"net/http"
 	"net/http/httptrace"
 	"net/netip"
+	"runtime"
 	"strings"
 	"sync/atomic"
 	"time"
@@ -18,9 +19,14 @@ import (
 	"github.com/miekg/dns"
 )
 
-// DefaultDNSCheckTarget is the Debian package host resolved during initial
+// DefaultDNSCheckTarget is the Ubuntu package host resolved during initial
 // installation; probing it checks the exact DNS path APT relies on.
-const DefaultDNSCheckTarget = "deb.debian.org"
+var DefaultDNSCheckTarget = func() string {
+	if runtime.GOARCH == "arm64" {
+		return "ports.ubuntu.com"
+	}
+	return "archive.ubuntu.com"
+}()
 
 const (
 	DNSCheckOK         = "ok"

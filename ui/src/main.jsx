@@ -2735,13 +2735,13 @@ function App() {
                           disabled={busy}
                           onClick={async () => {
                             if (await confirm({
-                              title: tr("保留旧 Ubuntu 环境并新建 Debian？"),
-                              body: tr("旧 Ubuntu 环境会原样移到数据目录的 state/guests-removed 文件夹，不删除任何文件。随后 Cage 下载并创建新的 Debian 环境；旧环境里的文件和登录状态不会带到新环境。"),
-                              confirm: tr("保留并新建 Debian"),
+                              title: tr("保留旧 Ubuntu 环境并新建 Ubuntu？"),
+                              body: tr("旧 Ubuntu 环境会原样移到数据目录的 state/guests-removed 文件夹，不删除任何文件。随后 Cage 下载并创建新的 Ubuntu 环境；旧环境里的文件和登录状态不会带到新环境。"),
+                              confirm: tr("保留并新建 Ubuntu"),
                             })) startEnvironment({ set_aside_abandoned: true });
                           }}
                         >
-                          {tr("保留旧 Ubuntu 环境并新建 Debian")}
+                          {tr("保留旧 Ubuntu 环境并新建 Ubuntu")}
                         </button>
                       )}
                     </div>

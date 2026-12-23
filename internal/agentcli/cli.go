@@ -112,7 +112,7 @@ func environmentCheck(state json.RawMessage) (code, status, next string) {
 var inspectHost = guestos.Inspect
 
 // hostVirtualizationCheck reports whether this machine can run the local
-// Debian environment, before one is installed. It reuses host.inspect's
+// Ubuntu environment, before one is installed. It reuses host.inspect's
 // preflight, so it never enables features, edits boot settings or starts a
 // VM. Backends that do not run a local VM say so rather than reporting a
 // host failure, and a probe that could not observe the host stays unknown.
@@ -129,7 +129,7 @@ func hostVirtualizationCheck(ctx context.Context, profile string) map[string]any
 	r := inspectHost(probe)
 	switch {
 	case r.WorkbenchSupport == "unsupported-host":
-		return check("host_virtualization_unsupported", "blocked", "use_remote_host", r.Detail+" 本机无法运行 Debian 环境，可改为连接远程主机。")
+		return check("host_virtualization_unsupported", "blocked", "use_remote_host", r.Detail+" 本机无法运行 Ubuntu 环境，可改为连接远程主机。")
 	case r.HostCheckPassed:
 		return check("host_virtualization_ready", "ok", "", r.Detail)
 	case r.Undetermined:

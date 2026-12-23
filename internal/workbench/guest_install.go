@@ -1,6 +1,7 @@
 package workbench
 
 import (
+	"bytes"
 	"errors"
 	"fmt"
 	"net/http"
@@ -18,6 +19,7 @@ import (
 	"github.com/Lee-xeo/Claude-Cage/internal/host"
 	"github.com/Lee-xeo/Claude-Cage/internal/hostimage"
 	"github.com/Lee-xeo/Claude-Cage/internal/hostproxy"
+	"github.com/Lee-xeo/Claude-Cage/internal/vmname"
 )
 
 type guestInstallRequest controlapi.GuestInstallRequest
@@ -27,7 +29,7 @@ func (in guestInstallRequest) profileOptions() *guestprofile.Options {
 }
 
 // guestInstallView describes the installation an earlier version recorded.
-// New environments always use Debian 13 and need no installation record.
+// New environments always use Ubuntu 24.04 and need no installation record.
 type guestInstallView struct {
 	Reselect bool `json:"reselect,omitempty"`
 	// Available reports that the recorded installation can continue here.
@@ -42,7 +44,27 @@ type guestInstallView struct {
 const hostCloneSystemReserve = 16
 
 func (s *Server) installedLinuxSystem() (string, error) {
-	return hostimage.LinuxSystem(filepath.Join(s.profile, "state"))
+	state := filepath.Join(s.profile, "state")
+	system, err := hostimage.LinuxSystem(state)
+	if err != nil || system != guestos.Ubuntu2404 {
+		return system, err
+	}
+	// Before the switch to Noble the default Debian template had no
+	// guest-media record. Its Lima config still identifies the image.
+	for _, dir := range []string{s.instanceDir(), filepath.Join(state, "lima", vmname.Template)} {
+		data, readErr := os.ReadFile(filepath.Join(dir, "lima.yaml"))
+		if errors.Is(readErr, os.ErrNotExist) {
+			continue
+		}
+		if readErr != nil {
+			return "", readErr
+		}
+		if bytes.Contains(data, []byte("debian-13-genericcloud")) {
+			return "debian-13", nil
+		}
+		break
+	}
+	return system, nil
 }
 
 func (s *Server) guestInstallView() (guestInstallView, error) {
@@ -83,7 +105,7 @@ func (s *Server) guestInstallView() (guestInstallView, error) {
 		return v, nil
 	}
 	// LoadInstallation validated the source architecture. Resume on a Linux
-	// host of the same architecture as the saved Debian image.
+	// host of the same architecture as the saved Ubuntu image.
 	if runtime.GOOS != "linux" || pending.Source.Host.Arch != runtime.GOARCH {
 		return v, errors.New("客户机安装记录与这台宿主不匹配")
 	}
@@ -132,7 +154,7 @@ func (s *Server) guestInstallation(w http.ResponseWriter, r *http.Request) {
 }
 
 // beginGuestInstall continues the Debian installation an earlier version
-// recorded. It never starts a new one: new environments use Debian 13.
+// recorded. It never starts a new one: new environments use Ubuntu 24.04.
 func (s *Server) beginGuestInstall(w http.ResponseWriter, r *http.Request, in guestInstallRequest) {
 	if abandonedGuestSystem(in.System) {
 		http.Error(w, abandonedGuestMessage(in.System), http.StatusConflict)

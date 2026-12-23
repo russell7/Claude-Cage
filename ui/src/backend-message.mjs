@@ -106,6 +106,7 @@ export const backendMessageKeys = [
   "准备 Linux 环境",
   "准备 Debian 12 镜像",
   "准备 Debian 13 镜像",
+  "准备 Ubuntu 24.04 镜像",
   "虚拟机内存分配失败",
   "请关闭占用内存的应用，或在“计算资源”中调低内存上限后重试。",
   "Windows 可用物理内存不足 3 GiB",

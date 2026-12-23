@@ -36,7 +36,9 @@ func abandonedGuestName(system string) string {
 // abandonedGuestSystem reports whether a requested guest system is one Cage
 // no longer installs or starts.
 func abandonedGuestSystem(system string) bool {
-	return abandonedGuestName(system) != ""
+	// New Noble guests use the embedded template. Legacy host-image
+	// records are checked separately when loading the saved environment.
+	return system != guestos.Ubuntu2404 && abandonedGuestName(system) != ""
 }
 
 // abandonedGuests reports which no longer supported guest systems still have
@@ -83,9 +85,9 @@ func abandonedGuestMessage(system string) string {
 	case "ubuntu", "ubuntu-22.04", "ubuntu-24.04":
 		name = "Ubuntu"
 	}
-	message := "Cage 已不再支持 " + name + " 客机，现在只提供 Debian 环境；原有客机数据仍保留在数据目录中，未被改动。"
+	message := "Cage 已不再支持 " + name + " 客机，现在使用 Ubuntu 24.04 模板；原有客机数据仍保留在数据目录中，未被改动。"
 	if name == "Ubuntu" {
-		message += "可在 Cage 窗口选择“保留旧 Ubuntu 环境并新建 Debian”。"
+		message = "Cage 已不再支持旧版 Ubuntu 模板，请保留旧环境后新建 Ubuntu 24.04。"
 	}
 	return message
 }

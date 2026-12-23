@@ -35,6 +35,9 @@ func ImageDownloadSummary(err error) string {
 	var tokens []string
 	for _, match := range imageDownloadFailure.FindAllStringSubmatch(err.Error(), -1) {
 		location := "other"
+		if strings.HasPrefix(match[1], "https://cloud-images.ubuntu.com/") {
+			location = "official"
+		}
 		for _, mirror := range debianImageMirrors {
 			if strings.HasPrefix(match[1], mirror.base) {
 				location = mirror.code

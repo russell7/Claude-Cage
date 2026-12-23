@@ -3,9 +3,10 @@
 # of python3/curl and of archive mirrors that may have triggered APT's retry bug.
 set -eu
 . /etc/os-release
-if [ "$ID" != debian ] || [ "${VERSION_ID:-}" != 13 ]; then
-  exit 0
-fi
+case "$ID:${VERSION_ID:-}" in
+  debian:13|ubuntu:24.04) ;;
+  *) exit 0 ;;
+esac
 # A package transaction cut off by a stopped environment or a power loss leaves
 # dpkg's journal behind, and every later apt-get refuses to run until it is
 # replayed. Replaying it only finishes the packages that were already chosen.
@@ -43,6 +44,7 @@ if [ "${1:-}" = configure-all ] || [ -n "$(ls -A /var/lib/dpkg/updates 2>/dev/nu
   rm -f "$lock_log"
   trap - EXIT
 fi
+[ "$ID" = debian ] || exit 0
 version=$(dpkg-query -W -f='${Version}' apt)
 if dpkg --compare-versions "$version" ge 3.0.4; then
   exit 0
@@ -123,6 +125,7 @@ if [ "$(dpkg-query -W -f='${Status}' apt-utils 2>/dev/null || true)" = 'install 
 fi
 # The package names above are fixed, and --only-upgrade preserves optional tools.
 apt_bootstrap_get install -y --only-upgrade --no-install-recommends $packages
+[ "$ID" = debian ] || exit 0
 version=$(dpkg-query -W -f='${Version}' apt)
 if ! dpkg --compare-versions "$version" ge 3.0.4; then
   printf 'APT is still %s; dependency installation stopped. Check the Debian security source and retry.\n' "$version" >&2

@@ -27,6 +27,7 @@ import (
 // Only distribution/tool origins are reachable through this temporary channel.
 // Guest business traffic continues through EgressGate without any grant here.
 var maintenanceOrigins = map[string]bool{
+	"archive.ubuntu.com": true, "ports.ubuntu.com": true, "security.ubuntu.com": true, "packages.mozilla.org": true,
 	"deb.debian.org": true, "security.debian.org": true,
 	"github.com": true, "objects.githubusercontent.com": true, "release-assets.githubusercontent.com": true,
 	"registry.npmjs.org": true, "downloads.claude.ai": true, "deb.nodesource.com": true,
@@ -248,11 +249,11 @@ cage_refresh_apt_sources() {
   local allowed="${cage_apt_allowed_app_id:-}"
   local filtered="$cage_maintenance_dir/sources.list.d"
   [ -d "$src_dir" ] || return 0
-  # The managed Debian image has all base suites in debian.sources.
+  # Keep the managed system sources and Firefox ESR during maintenance.
   # User-installed repositories are unrelated to component maintenance.
-  # Leave nonstandard Debian layouts and app-owned repositories intact.
+  # Leave nonstandard APT layouts and app-owned repositories intact.
   local exclude="" base_only=false
-  if [ -z "$allowed" ] && [ -s "$src_dir/debian.sources" ]; then
+  if [ -z "$allowed" ] && { [ -s "$src_dir/debian.sources" ] || [ -s "$src_dir/ubuntu.sources" ]; }; then
     base_only=true
   fi
   local entry base id vendor_excluded
@@ -296,7 +297,7 @@ CAGE_APT_FILTER
     for entry in "$src_dir"/*; do
       [ -f "$entry" ] || continue
       base=${entry##*/}
-      if "$base_only" && [ "$base" != debian.sources ] && [ "$base" != "${1:-}" ]; then
+      if "$base_only" && [ "$base" != debian.sources ] && [ "$base" != ubuntu.sources ] && [ "$base" != mozilla-firefox-esr.list ] && [ "$base" != "${1:-}" ]; then
         continue
       fi
       if grep -qxF -- "$base" <<<"$exclude"; then

@@ -233,21 +233,26 @@ install)
       base=$(sed -n 's/^ARG BASE_IMAGE=//p' "$stage/deploy/cloud/Dockerfile.guest")
       ref=${base#*@}
       [[ "$ref" =~ ^sha256:[0-9a-f]{64}$ ]]
-      for repo in docker.io/library/debian docker.m.daocloud.io/library/debian docker.1ms.run/library/debian public.ecr.aws/docker/library/debian; do
+      for repo in docker.io/library/ubuntu docker.m.daocloud.io/library/ubuntu docker.1ms.run/library/ubuntu public.ecr.aws/docker/library/ubuntu; do
         if timeout 120 "$docker" pull "$repo@$ref" >> "$root/build.log" 2>&1; then
           base_id=$("$docker" image inspect --format '{{.Id}}' "$repo@$ref")
           break
         fi
       done
       [[ -n "${base_id:-}" ]] || exit 75
-      mirror=http://deb.debian.org
+      mirror=http://archive.ubuntu.com
+      archive=ubuntu
+      if [[ "$host_arch" == arm64 ]]; then
+        mirror=http://ports.ubuntu.com
+        archive=ubuntu-ports
+      fi
       best=0
-      for site in http://deb.debian.org http://mirrors.ustc.edu.cn http://mirrors.nju.edu.cn; do
-        rate=$(curl -fsSL --range 0-131071 --max-time 4 -o /dev/null -w '%{speed_download}' "$site/debian/dists/trixie/main/binary-$host_arch/Packages.xz") || continue
+      for site in "$mirror" http://mirrors.ustc.edu.cn http://mirrors.nju.edu.cn; do
+        rate=$(curl -fsSL --range 0-131071 --max-time 4 -o /dev/null -w '%{speed_download}' "$site/$archive/dists/noble/main/binary-$host_arch/Packages.xz") || continue
         rate=${rate%%.*}
         if [[ "$rate" =~ ^[0-9]+$ ]] && ((rate > best)); then mirror=$site; best=$rate; fi
       done
-      CAGE_DEBIAN_MIRROR="$mirror" CAGE_CONTAINER_ENGINE="$docker" CAGE_SERVER_BINARY="$root/bin/cage" CAGE_GUEST_BASE_IMAGE="$base_id" \
+      CAGE_UBUNTU_MIRROR="$mirror" CAGE_CONTAINER_ENGINE="$docker" CAGE_SERVER_BINARY="$root/bin/cage" CAGE_GUEST_BASE_IMAGE="$base_id" \
         CAGE_IMAGE_BUILD_DIR="$root/build" CAGE_IMAGE_ID_OUTPUT="$root/image-id.new" \
         bash "$stage/deploy/cloud/build-guest.sh" >> "$root/build.log" 2>&1 || exit 76
       image_file="$root/image-id.new"

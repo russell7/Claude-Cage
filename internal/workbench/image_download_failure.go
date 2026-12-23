@@ -14,7 +14,7 @@ import (
 var imageDownloadLine = regexp.MustCompile(`^` + vm.ImageDownloadMarker + `((?: (?:official|nju|ustc|other):(?:http-[1-5][0-9][0-9]|eof|timeout|tls|dns|refused|proxy|proxy-config|checksum|other):(?:kept|none))+)\s*$`)
 
 var imageMirrorNames = map[string]string{
-	"official": "Debian 官方源",
+	"official": "Ubuntu 官方源",
 	"nju":      "南京大学镜像",
 	"ustc":     "中国科学技术大学镜像",
 	"other":    "其他下载地址",
@@ -35,7 +35,7 @@ var imageCauseNames = map[string]string{
 	"other":        "其他错误",
 }
 
-// imageDownloadFailure explains a failed Debian image download by location:
+// imageDownloadFailure explains a failed Ubuntu image download by location:
 // which mirror, why, and whether partial data remains for resuming.
 func imageDownloadFailure(output string) (reason, next string, ok bool) {
 	var tokens []string
@@ -65,7 +65,7 @@ func imageDownloadFailure(output string) (reason, next string, ok bool) {
 		}
 		parts = append(parts, imageMirrorNames[fields[0]]+"（"+cause+"）")
 	}
-	reason = "Debian 镜像的下载地址都未能完成下载：" + strings.Join(parts, "；")
+	reason = "Ubuntu 镜像的下载地址都未能完成下载：" + strings.Join(parts, "；")
 	next = "请检查宿主机到镜像站的网络连接，或稍后继续安装"
 	if hostProxy {
 		// The image is fetched by the host through its own proxy settings,

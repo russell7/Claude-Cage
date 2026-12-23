@@ -55,7 +55,7 @@ func deploymentError(err error) error {
 			71: "服务器无法加载或校验工作环境镜像，请检查磁盘空间",
 			72: "服务器准备工作环境失败，可查看配置目录中的 cloud-host/setup.log 后重试",
 			74: "下载容器引擎失败，请检查服务器的网络后重试",
-			75: "服务器无法获取固定版本的 Debian 基础镜像，请检查云端网络后重试",
+			75: "服务器无法获取固定版本的 Ubuntu 基础镜像，请检查云端网络后重试",
 			76: "服务器安装工具失败。详细日志位于配置目录的 cloud-host/build 下",
 			73: "云端 Cage 用户服务启动失败，请检查服务器用户服务日志",
 			77: "服务器的 systemd 用户服务未委派 cpu、memory、pids 控制器。请管理员为 user@<UID>.service 添加 drop-in（如 /etc/systemd/system/user@.service.d/delegate.conf，写入 [Service] 与 Delegate=cpu memory pids），执行 systemctl daemon-reload 后重新登录或重启该用户管理器，再重新部署",

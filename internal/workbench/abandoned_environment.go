@@ -16,7 +16,7 @@ import (
 )
 
 // removedGuestsDir, in state, holds environments of systems Cage no longer
-// runs that the user chose to keep while starting a new Debian environment.
+// runs that the user chose to keep while starting a new Ubuntu environment.
 // It is on the same disk as the environment, so setting one aside only
 // renames its files.
 const removedGuestsDir = "guests-removed"
@@ -48,7 +48,7 @@ func (s *Server) abandonedEnvironmentSystem() string {
 
 // setAsideAbandonedEnvironment moves every file of an environment created
 // from a no longer supported system to state/guests-removed/<system>-<time>,
-// so that the next start creates a Debian environment. Nothing is deleted:
+// so that the next start creates an Ubuntu environment. Nothing is deleted:
 // on any failure everything moved so far is put back. It runs under the
 // operation lock.
 func (s *Server) setAsideAbandonedEnvironment() (string, error) {

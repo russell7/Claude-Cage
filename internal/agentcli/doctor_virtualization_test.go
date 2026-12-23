@@ -34,14 +34,14 @@ func TestAgentDoctorReportsHostVirtualizationBeforeInstall(t *testing.T) {
 		next            string
 		want, forbidden []string
 	}{
-		{"windows hypervisor off", guestos.Inspection{Guest: guestos.Debian13, WorkbenchSupport: "supported", Detail: whpxOff},
+		{"windows hypervisor off", guestos.Inspection{Guest: guestos.Ubuntu2404, WorkbenchSupport: "supported", Detail: whpxOff},
 			"host_virtualization_unavailable", "blocked", "fix_host_virtualization",
 			[]string{host.HypervisorLaunchOff, "bcdedit /enum", "Cage 不会修改", "cage agent doctor"}, nil},
-		{"ready", guestos.Inspection{Guest: guestos.Debian13, WorkbenchSupport: "supported", HostCheckPassed: true, Detail: "已检测到 Debian 工作台所需的 Windows Hypervisor Platform 与随附 QEMU。"},
+		{"ready", guestos.Inspection{Guest: guestos.Ubuntu2404, WorkbenchSupport: "supported", HostCheckPassed: true, Detail: "已检测到 Ubuntu 工作台所需的 Windows Hypervisor Platform 与随附 QEMU。"},
 			"host_virtualization_ready", "ok", "", []string{"Windows Hypervisor Platform"}, []string{"Cage 不会修改"}},
-		{"probe denied", guestos.Inspection{Guest: guestos.Debian13, WorkbenchSupport: "supported", Undetermined: true, Detail: "当前上下文无权检测 macOS 系统虚拟化能力"},
+		{"probe denied", guestos.Inspection{Guest: guestos.Ubuntu2404, WorkbenchSupport: "supported", Undetermined: true, Detail: "当前上下文无权检测 macOS 系统虚拟化能力"},
 			"host_virtualization_unknown", "unknown", "host.inspect", []string{"无权检测", "不是主机不支持的结论", "cage agent host.inspect"}, []string{"Cage 不会修改"}},
-		{"unsupported host", guestos.Inspection{WorkbenchSupport: "unsupported-host", Detail: "Debian 工作台需要 64 位 Windows 10 22H2（19045）或 Windows 11。"},
+		{"unsupported host", guestos.Inspection{WorkbenchSupport: "unsupported-host", Detail: "Ubuntu 工作台需要 64 位 Windows 10 22H2（19045）或 Windows 11。"},
 			"host_virtualization_unsupported", "blocked", "use_remote_host", []string{"19045", "远程主机"}, nil},
 	} {
 		t.Run(tc.name, func(t *testing.T) {

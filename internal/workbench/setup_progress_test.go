@@ -146,7 +146,7 @@ func TestToolProgressUsesOnlyKnownPackageNames(t *testing.T) {
 // slow index download is visible. APT gives no reliable total, so the card
 // stays an activity indicator.
 func TestBaseCloudInitAPTProgress(t *testing.T) {
-	const index, deps = "正在下载 Debian 软件索引", "正在安装基础依赖"
+	const index, deps = "正在下载系统软件索引", "正在安装基础依赖"
 	relay := func(s string) string {
 		return `time="2026-11-26T10:00:00+08:00" level=info msg=` + strconv.Quote("[cloud-init] "+s)
 	}
@@ -217,8 +217,8 @@ func TestBaseCloudInitAPTProgressFollowsBoot(t *testing.T) {
 	awaitJobIdle(t, &m)
 	want := []string{
 		"image/正在启动 Linux 基础环境/debian-13",
-		"image/正在下载 Debian 软件索引/debian-13",
-		"image/正在下载 Debian 软件索引/debian-13",
+		"image/正在下载系统软件索引/debian-13",
+		"image/正在下载系统软件索引/debian-13",
 		"image/正在安装基础依赖/debian-13",
 		"packages/正在安装 Linux 基础软件包/debian-13",
 	}

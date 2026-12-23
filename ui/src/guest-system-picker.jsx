@@ -3,10 +3,10 @@ import { api } from "./api";
 import "./guest-system-picker.css";
 import { useTranslation } from "./interface-language.mjs";
 
-// New environments always use Debian 13. The other names only label an
+// New environments always use Ubuntu 24.04. The other names only label an
 // installation that an earlier version recorded.
 const names = { "debian-12": "Debian 12", "debian-13": "Debian 13", "ubuntu-22.04": "Ubuntu 22.04", "ubuntu-24.04": "Ubuntu 24.04", macos: "macOS", "windows-11": "Windows 11" };
-const newEnvironment = { guest_system: "debian-13" };
+const newEnvironment = { guest_system: "ubuntu-24.04" };
 
 // GuestSystemPicker reports the system the next start will use. It shows
 // nothing for a new environment; for an installation recorded by an earlier
@@ -49,15 +49,15 @@ export function GuestSystemPicker({ system, onChange, onReselect, preserveOnUnmo
           onChange(next.fresh ? newEnvironment : null);
           onReselect?.();
         } catch (e) { setError(e.message); }
-      }}>{tr("撤销原安装选择，改用 Debian 13")}</button>}
+      }}>{tr("撤销原安装选择，改用 Ubuntu 24.04")}</button>}
       {error && <p role="alert" className="guest-install-fields">{tr(error)}</p>}
     </div>
   );
 }
 
-// validGuestChoice reports whether a start may be requested: a new Debian 13
+// validGuestChoice reports whether a start may be requested: a new Ubuntu 24.04
 // environment, an existing environment, or an installation that can continue.
 export function validGuestChoice(value) {
   if (!value) return true;
-  return value.pending ? Boolean(value.resumable) : value.guest_system === "debian-13";
+  return value.pending ? Boolean(value.resumable) : value.guest_system === "ubuntu-24.04";
 }

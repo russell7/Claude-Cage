@@ -607,7 +607,7 @@ func (s *Server) status(w http.ResponseWriter, r *http.Request) {
 	view["abandoned_environment"] = s.abandonedEnvironmentSystem()
 	if system, err := s.installedLinuxSystem(); err != nil {
 		view["guest_system_error"] = err.Error()
-	} else if system != guestos.Debian13 {
+	} else if system != guestos.Ubuntu2404 {
 		view["guest_system"] = system
 	}
 	jsonReply(w, view)
@@ -837,7 +837,7 @@ func (s *Server) start(w http.ResponseWriter, r *http.Request) {
 	var request struct {
 		guestInstallRequest
 		// SetAsideAbandoned moves an environment of a no longer supported
-		// system aside, unchanged, before a Debian environment is created.
+		// system aside, unchanged, before an Ubuntu environment is created.
 		SetAsideAbandoned bool   `json:"set_aside_abandoned"`
 		ResetDiskToken    string `json:"reset_disk_token"`
 	}
@@ -942,11 +942,11 @@ func (s *Server) start(w http.ResponseWriter, r *http.Request) {
 // confirmed that the old environment is moved aside.
 func (s *Server) startAfterSettingAside(w http.ResponseWriter, r *http.Request, input guestInstallRequest) {
 	if !s.hasTrustedView(r) || desktopclient.RequestInitiator(r) == desktopclient.JobInitiatorAgent || !s.localVMStorage() {
-		http.Error(w, "请在本机 Cage 窗口确认保留旧 Ubuntu 环境并新建 Debian", http.StatusForbidden)
+		http.Error(w, "请在本机 Cage 窗口确认保留旧 Ubuntu 环境并新建 Ubuntu 24.04", http.StatusForbidden)
 		return
 	}
-	if input.System != "" && input.System != guestos.Debian13 {
-		http.Error(w, "新环境只提供 Debian 13", http.StatusConflict)
+	if input.System != "" && input.System != guestos.Ubuntu2404 {
+		http.Error(w, "新环境只提供 Ubuntu 24.04", http.StatusConflict)
 		return
 	}
 	if s.abandonedEnvironmentSystem() == "" {

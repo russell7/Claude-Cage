@@ -2,7 +2,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 
-# The Debian base is a multi-platform manifest and the shared tool installer
+# The Ubuntu base is a multi-platform manifest and the shared tool installer
 # supports both architectures, so a native arm64 server can build its own image.
 case "$(uname -s)/$(uname -m)" in
   Linux/x86_64|Linux/aarch64) ;;
@@ -49,11 +49,11 @@ if [[ -n "${CAGE_GUEST_BASE_IMAGE:-}" ]]; then
   }
   cage_base_args+=(--build-arg "BASE_IMAGE=$CAGE_GUEST_BASE_IMAGE")
 fi
-if [[ -n "${CAGE_DEBIAN_MIRROR:-}" ]]; then
-  [[ "$CAGE_DEBIAN_MIRROR" =~ ^https?://[a-zA-Z0-9.-]+(:[0-9]+)?$ ]] || {
-    echo 'CAGE_DEBIAN_MIRROR must be an HTTP(S) mirror origin.' >&2; exit 1;
+if [[ -n "${CAGE_UBUNTU_MIRROR:-}" ]]; then
+  [[ "$CAGE_UBUNTU_MIRROR" =~ ^https?://[a-zA-Z0-9.-]+(:[0-9]+)?$ ]] || {
+    echo 'CAGE_UBUNTU_MIRROR must be an HTTP(S) mirror origin.' >&2; exit 1;
   }
-  cage_base_args+=(--build-arg "DEBIAN_MIRROR=$CAGE_DEBIAN_MIRROR")
+  cage_base_args+=(--build-arg "UBUNTU_MIRROR=$CAGE_UBUNTU_MIRROR")
 fi
 cage_container_id=''
 cage_network_id=''
@@ -107,10 +107,8 @@ for ((attempt=0; attempt<50; attempt++)); do
   sleep .2
 done
 engine exec "$cage_container_id" sh -c 'systemctl is-active --quiet ssh && systemctl is-active --quiet dbus'
-if [[ -n "${CAGE_DEBIAN_MIRROR:-}" ]]; then
-  engine exec "$cage_container_id" python3 -c \
-    'from pathlib import Path; import sys; p=Path("/etc/apt/sources.list.d/debian.sources"); p.write_text(p.read_text().replace("http://deb.debian.org", sys.argv[1]))' \
-    "$CAGE_DEBIAN_MIRROR"
+if [[ -n "${CAGE_UBUNTU_MIRROR:-}" ]]; then
+  engine exec "$cage_container_id" sh /usr/local/lib/cage-image-restore-sources "$CAGE_UBUNTU_MIRROR"
 fi
 CLAUDE_CAGE_CONFIG="$cage_stage/profile/config.json" "$cage_binary" container-install-script tools > "$cage_stage/install-tools.sh"
 CLAUDE_CAGE_CONFIG="$cage_stage/profile/config.json" "$cage_binary" container-install-script services > "$cage_stage/install-services.sh"
@@ -152,7 +150,7 @@ cage_image_id=$(cat "$cage_stage/image-id")
 [[ "$cage_image_id" =~ ^sha256:[a-f0-9]{64}$ ]] || { echo 'Invalid committed image identity.' >&2; exit 1; }
 engine run --rm --network none --read-only --cap-drop ALL --security-opt no-new-privileges \
   --cgroup-parent "$cage_slice" --cpus 1 --memory 256m --pids-limit 64 --entrypoint /bin/sh "$cage_image_id" -ec \
-  'test ! -s /etc/machine-id; test ! -e /var/lib/dbus/machine-id; test ! -L /var/lib/dbus/machine-id; test -z "$(find /etc/ssh -maxdepth 1 -name "ssh_host_*" -print -quit)"; test ! -e /etc/ssh/cage_authorized_keys; test ! -e /etc/workbench/browser-control.json; test ! -e /home/cage/.config/workbench/browser-password; test ! -e /home/cage/.claude/.credentials.json; test ! -e /home/cage/.claude-cage; test ! -e /home/cage/.config/workbench/code-server.yaml; test ! -e /home/cage/.config/pulse/cookie; test ! -e /etc/systemd/system/cage-memory.service; test ! -e /usr/local/lib/cage-runtime; test ! -e /usr/local/lib/container-runtime; test -s /usr/local/lib/browser-agent.mjs; grep -qx "URIs: http://deb.debian.org/debian" /etc/apt/sources.list.d/debian.sources; grep -qx "URIs: http://deb.debian.org/debian-security" /etc/apt/sources.list.d/debian.sources; test "$(grep -c "^URIs:" /etc/apt/sources.list.d/debian.sources)" = 2; printf "image identity and software source checks passed\n"' \
+  'test ! -s /etc/machine-id; test ! -e /var/lib/dbus/machine-id; test ! -L /var/lib/dbus/machine-id; test -z "$(find /etc/ssh -maxdepth 1 -name "ssh_host_*" -print -quit)"; test ! -e /etc/ssh/cage_authorized_keys; test ! -e /etc/workbench/browser-control.json; test ! -e /home/cage/.config/workbench/browser-password; test ! -e /home/cage/.claude/.credentials.json; test ! -e /home/cage/.claude-cage; test ! -e /home/cage/.config/workbench/code-server.yaml; test ! -e /home/cage/.config/pulse/cookie; test ! -e /etc/systemd/system/cage-memory.service; test ! -e /usr/local/lib/cage-runtime; test ! -e /usr/local/lib/container-runtime; test -s /usr/local/lib/browser-agent.mjs; grep -qx "ID=ubuntu" /etc/os-release; grep -qx "VERSION_ID=\"24.04\"" /etc/os-release; cmp /usr/local/lib/cage-ubuntu.sources /etc/apt/sources.list.d/ubuntu.sources; printf "image identity and software source checks passed\n"' \
   > "$cage_stage/image-check.log"
 if [[ -n "${CAGE_IMAGE_ID_OUTPUT:-}" ]]; then
   cp "$cage_stage/image-id" "$CAGE_IMAGE_ID_OUTPUT"
